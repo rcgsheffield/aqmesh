@@ -28,16 +28,19 @@ security, pre-commit, test) and fails unless they all succeed. `ci-ok` is the si
 check in the `Default` branch ruleset on `main`. Python CI has no path filters, because a
 required check that never starts would block the PR forever.
 
-One-time repository settings this relies on (already applied, listed here so they can be
-rebuilt):
+One-time repository settings this relies on:
 
-```bash
-# Allow auto-merge
-gh api -X PATCH repos/rcgsheffield/aqmesh -F allow_auto_merge=true
-# Require the ci-ok check on main (add a required_status_checks rule to the Default ruleset)
-gh api repos/rcgsheffield/aqmesh/rulesets   # find the ruleset id, then edit it in
-# Settings → Rules → Rulesets → Default → "Require status checks to pass" → add `ci-ok`
-```
+- **Allow auto-merge**: Settings → General → Pull Requests.
+- **Require `ci-ok`**: Settings → Rules → Rulesets → `Default` → *Require status checks to
+  pass* → add `ci-ok` with source *GitHub Actions*. Leave "require branches to be up to date"
+  off, so Dependabot PRs don't need serial rebases.
+- **Release Please PRs**: these are pushed with `GITHUB_TOKEN`, which does not trigger
+  workflows, so they never report `ci-ok`. Either add a `RELEASE_PLEASE_TOKEN` fine-grained PAT
+  secret (contents + pull requests write), or add *Repository admin* to the ruleset's bypass
+  list (mode: pull requests only) and merge release PRs with the bypass.
+
+Without the required check, `gh pr merge --auto` merges a Dependabot PR immediately, without
+waiting for CI.
 
 ## What still needs a human
 
