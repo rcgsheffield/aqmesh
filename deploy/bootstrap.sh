@@ -25,6 +25,16 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends locale
 locale-gen en_GB.UTF-8
 update-locale LANG=en_GB.UTF-8 LC_ALL=en_GB.UTF-8
 
+echo ">> Enabling automatic OS security updates (unattended-upgrades)"
+# Ubuntu Server ships this enabled, but enforce it so a minimal/customised image still
+# gets security patches daily. Only the *-security pocket is applied by default
+# (see /etc/apt/apt.conf.d/50unattended-upgrades); automatic reboots stay off.
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends unattended-upgrades >/dev/null
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+
 echo ">> Creating service user '${SERVICE_USER}'"
 id -u "${SERVICE_USER}" >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin "${SERVICE_USER}"
 

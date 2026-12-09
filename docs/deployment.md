@@ -57,19 +57,20 @@ The three environment variables are optional overrides (shown with their default
 The script is **idempotent** — safe to re-run, which is exactly how you roll out updates (see
 [Rolling out updates](#rolling-out-updates)). It:
 
-1. Creates the `aqmesh` system service user (no login shell) if it does not already exist.
-2. Copies the repo into `APP_DIR` with `rsync` (excluding `.git`, `.venv`, `data/`, `.prefect/`).
-3. Ensures `DATA_ROOT` exists and is owned by the service user.
-4. Installs `uv` for the service user (if missing).
-5. Installs production dependencies with `uv sync --no-dev`.
-6. Creates `APP_DIR/.env` from `.env.example` (only if absent), setting `AQMESH_DATA_ROOT` to
+1. Installs `unattended-upgrades` and enables daily automatic OS security updates.
+2. Creates the `aqmesh` system service user (no login shell) if it does not already exist.
+3. Copies the repo into `APP_DIR` with `rsync` (excluding `.git`, `.venv`, `data/`, `.prefect/`).
+4. Ensures `DATA_ROOT` exists and is owned by the service user.
+5. Installs `uv` for the service user (if missing).
+6. Installs production dependencies with `uv sync --no-dev`.
+7. Creates `APP_DIR/.env` from `.env.example` (only if absent), setting `AQMESH_DATA_ROOT` to
    `DATA_ROOT` and `AQMESH_ENVIRONMENT=prod`, then `chmod 600`. **Credentials are placeholders at
    this point** — see the next section.
-7. Installs and enables the two systemd units, then **restarts** `prefect-server` (a re-run
+8. Installs and enables the two systemd units, then **restarts** `prefect-server` (a re-run
    reloads it so any new dependencies and Prefect database migrations take effect).
-8. Waits (up to ~60s) for the Prefect API health check at `http://127.0.0.1:4200/api/health`.
-9. Creates the `aqmesh-pool` work pool and deploys the flow with `prefect deploy --all`.
-10. **Restarts** `prefect-worker` so it picks up the new flow code and dependencies (the worker
+9. Waits (up to ~60s) for the Prefect API health check at `http://127.0.0.1:4200/api/health`.
+10. Creates the `aqmesh-pool` work pool and deploys the flow with `prefect deploy --all`.
+11. **Restarts** `prefect-worker` so it picks up the new flow code and dependencies (the worker
     holds imported code in memory, so a plain "start" would keep running the old version).
 
 The two services are **restarted** rather than just started, so re-running the script after a

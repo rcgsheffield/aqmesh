@@ -1,0 +1,48 @@
+name: Dependabot auto-merge
+
+# Enable GitHub auto-merge on Dependabot PRs for semver patch/minor updates
+# (security fixes are almost always one of these). GitHub then squash-merges the
+# PR only once every required status check passes (the `ci-ok` gate in
+# python-ci.yml), so a bump that breaks lint, tests, pre-commit or pip-audit is
+# never merged. Major updates are left open for a human to review.
+#
+# Requires: "Allow auto-merge" in repo settings, and `ci-ok` marked as a required
+# status check on main (see docs/dependencies.md).
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge (patch/minor)
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Flag major update for manual review
+        if: >-
+          github.event.action == 'opened' &&
+          steps.metadata.outputs.update-type == 'version-update:semver-major'
+        run: |
+          gh pr comment "$PR_URL" --body "Major version update: not auto-merged. Review the changelog and merge manually."
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

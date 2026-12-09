@@ -1,14 +1,38 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# Dependabot version and security updates.
+# Options: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Patch/minor updates and all security updates are merged automatically once CI
+# passes (see .github/workflows/dependabot-auto-merge.yml); majors need a human.
+#
+# `cooldown` delays *version* updates until a release is a few days old, so a
+# compromised or yanked upstream release is less likely to be auto-merged.
+# Security updates ignore the cooldown and open immediately.
 
 version: 2
 updates:
-  - package-ecosystem: "pip" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  # Python deps for the whole uv workspace (root + packages/aqmesh-client),
+  # resolved against the single root uv.lock.
+  - package-ecosystem: "uv"
+    directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      python-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "pre-commit"
     directory: "/"
