@@ -50,7 +50,9 @@ The ephemeral server occasionally returns a transient `503 Service Unavailable` 
 - **lock-check** — `uv lock --check` (lockfile in sync)
 - **lint** — `ruff check` + `ruff format --check`
 - **security** — `pip-audit` (dependency CVEs) + `bandit` (static analysis)
+- **pre-commit** — `pre-commit run --all-files` (validates the pinned hooks)
 - **test** — `pytest` on Python 3.12 and 3.13 (coverage ≥ 90% enforced)
+- **ci-ok** — aggregate of the Python CI jobs above; the only *required* check, and what Dependabot auto-merge waits on (see docs/dependencies.md)
 - **actionlint** — GitHub Actions workflow syntax
 - **shellcheck** — shell script linting
 - **link-check** — broken links in Markdown docs
