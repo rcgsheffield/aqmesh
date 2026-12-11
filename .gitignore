@@ -223,3 +223,7 @@ __marimo__/
 
 # Vendor API reference docs (kept locally for reference only)
 *.pdf
+
+# Claude Code local state (agent worktrees, per-user settings)
+.claude/worktrees/
+.claude/settings.local.json

@@ -43,7 +43,7 @@ Module map, data layout, and infrastructure detail: **docs/architecture.md**. Sc
 
 Tests use Prefect's in-process ephemeral mode (configured in `conftest.py`) — no external Prefect server is needed. HTTP calls to the AQMesh API are mocked with `respx`. The `settings` fixture points at a `tmp_path` data root; use it rather than constructing `Settings` directly.
 
-The ephemeral server occasionally returns a transient `503 Service Unavailable` under CI resource contention (unrelated to the code under test). `pytest-rerunfailures` auto-retries only failures matching that specific error (`--only-rerun` in `pyproject.toml`) — any other test failure still fails outright.
+The ephemeral server occasionally fails a request under CI resource contention (unrelated to the code under test), surfacing as either `503 Service Unavailable` or `httpx.RemoteProtocolError`. `pytest-rerunfailures` auto-retries only failures matching those errors (`--only-rerun` in `pyproject.toml`) — any other test failure still fails outright.
 
 ### CI checks (run automatically on every PR)
 
@@ -51,7 +51,7 @@ The ephemeral server occasionally returns a transient `503 Service Unavailable` 
 - **lint** — `ruff check` + `ruff format --check`
 - **security** — `pip-audit` (dependency CVEs) + `bandit` (static analysis)
 - **pre-commit** — `pre-commit run --all-files` (validates the pinned hooks)
-- **test** — `pytest` on Python 3.12 and 3.13 (coverage ≥ 90% enforced)
+- **test** — `pytest` on Python 3.12, 3.13 and 3.14 (coverage ≥ 90% enforced)
 - **ci-ok** — aggregate of the Python CI jobs above; the only *required* check, and what Dependabot auto-merge waits on (see docs/dependencies.md)
 - **actionlint** — GitHub Actions workflow syntax
 - **shellcheck** — shell script linting
