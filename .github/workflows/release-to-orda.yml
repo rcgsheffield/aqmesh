@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       # Cache disabled: setup-uv refuses caching on `release` events anyway
       # (cache-poisoning protection), and this job runs rarely.
-      - uses: astral-sh/setup-uv@v8.2.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
 
