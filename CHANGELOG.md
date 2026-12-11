@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.6.0](https://github.com/rcgsheffield/aqmesh/compare/v0.5.1...v0.6.0) (2026-12-11)
+
+
+### Features
+
+* **client:** add a standalone CLI to aqmesh_client ([#163](https://github.com/rcgsheffield/aqmesh/issues/163)) ([4afb04f](https://github.com/rcgsheffield/aqmesh/commit/4afb04f3e21889fbf272bf35e09acadb4d772318)), closes [#136](https://github.com/rcgsheffield/aqmesh/issues/136)
+
+
+### Continuous Integration
+
+* auto-merge Dependabot patch/minor updates behind a required CI gate ([#189](https://github.com/rcgsheffield/aqmesh/issues/189)) ([30d1694](https://github.com/rcgsheffield/aqmesh/commit/30d16944b13920956f50b93e94f01fd3802cb4a8))
+
+
+### Miscellaneous
+
+* **deps:** bump actions/checkout from 6 to 7 ([#192](https://github.com/rcgsheffield/aqmesh/issues/192)) ([8728675](https://github.com/rcgsheffield/aqmesh/commit/872867530663ea9b755d626b7525baaf8e653cd7))
+* **deps:** bump astral-sh/setup-uv from 8.2.0 to 10.4.2 ([#195](https://github.com/rcgsheffield/aqmesh/issues/195)) ([bb5e328](https://github.com/rcgsheffield/aqmesh/commit/bb5e32859aec6896ae607c9d54274371117e623b))
+* **deps:** bump cryptography in the uv group across 1 directory ([#167](https://github.com/rcgsheffield/aqmesh/issues/167)) ([38fafda](https://github.com/rcgsheffield/aqmesh/commit/38fafdaec5e4e98c28f9e05e50e7f842a154b0c8))
+* **deps:** bump dependabot/fetch-metadata from 2 to 3 ([#194](https://github.com/rcgsheffield/aqmesh/issues/194)) ([8b2361e](https://github.com/rcgsheffield/aqmesh/commit/8b2361e98664051226fc7f03512c60a2c0787492))
+* **deps:** bump https://github.com/astral-sh/ruff-pre-commit ([#160](https://github.com/rcgsheffield/aqmesh/issues/160)) ([fef868b](https://github.com/rcgsheffield/aqmesh/commit/fef868bac50ca2fdcd497aecbc0f084213f35dec))
+* **deps:** bump https://github.com/astral-sh/ruff-pre-commit ([#188](https://github.com/rcgsheffield/aqmesh/issues/188)) ([ade642a](https://github.com/rcgsheffield/aqmesh/commit/ade642aa752cb26a74ae05d4a5e8e4ec3971164e))
+* **deps:** bump https://github.com/astral-sh/ruff-pre-commit ([#191](https://github.com/rcgsheffield/aqmesh/issues/191)) ([9006ad8](https://github.com/rcgsheffield/aqmesh/commit/9006ad832eb1eade055e32c75448d557f839cbaf))
+* **deps:** bump https://github.com/astral-sh/uv-pre-commit ([#161](https://github.com/rcgsheffield/aqmesh/issues/161)) ([dd00266](https://github.com/rcgsheffield/aqmesh/commit/dd00266e1feb1990dca4cd1dd0879bdae762749b))
+* **deps:** bump https://github.com/astral-sh/uv-pre-commit ([#187](https://github.com/rcgsheffield/aqmesh/issues/187)) ([a65166a](https://github.com/rcgsheffield/aqmesh/commit/a65166aa95af935789952a984b8c45421b352374))
+* **deps:** bump https://github.com/astral-sh/uv-pre-commit ([#193](https://github.com/rcgsheffield/aqmesh/issues/193)) ([627d881](https://github.com/rcgsheffield/aqmesh/commit/627d8812fbee71b39e5806c0b6e6332521909cdf))
+* **deps:** bump the python-minor-patch group with 7 updates ([#196](https://github.com/rcgsheffield/aqmesh/issues/196)) ([b13c231](https://github.com/rcgsheffield/aqmesh/commit/b13c231a55408e77b674b59bdb05cc3462975f9c))
+* **deps:** upgrade transitive deps to resolve Dependabot alerts ([#190](https://github.com/rcgsheffield/aqmesh/issues/190)) ([2155036](https://github.com/rcgsheffield/aqmesh/commit/2155036e39f9ff8d745bbaa1e865a2fbde346c87))
+* repo maintenance (flaky-test reruns, Python 3.14, figshare uploader, deps) ([#198](https://github.com/rcgsheffield/aqmesh/issues/198)) ([87eb353](https://github.com/rcgsheffield/aqmesh/commit/87eb353107f9ebb2e40883070e884a4952e622dc))
+
 ## [0.5.1](https://github.com/rcgsheffield/aqmesh/compare/v0.5.0...v0.5.1) (2026-07-08)
 
 
