@@ -36,6 +36,8 @@ For background on running Prefect from the CLI, see the upstream guide:
 | `deploy/bootstrap.sh` | Idempotent provisioning script; does everything below. |
 | `deploy/systemd/prefect-server.service` | systemd unit for the Prefect server (`127.0.0.1:4200`). |
 | `deploy/systemd/prefect-worker.service` | systemd unit for the worker polling `aqmesh-pool`. |
+| `deploy/auto-deploy.sh` | Pull-based deploy of green `main` commits (see [Automatic deployment](#automatic-deployment)). |
+| `deploy/systemd/aqmesh-deploy.{service,timer}` | Runs `auto-deploy.sh` twice an hour. |
 | `prefect.yaml` (repo root) | Deployment definition: flow entrypoint, work pool, and hourly schedule. |
 
 ## Run the bootstrap
@@ -152,9 +154,64 @@ The flow runs at `6 * * * *` — six minutes past every hour, `Europe/London` (p
 hour; the pipeline polls a few minutes after). To change the schedule, edit `prefect.yaml` and
 re-run `bootstrap.sh` (or, as the service user, `uv run prefect deploy --all`).
 
+## Automatic deployment
+
+Once enabled, the VM **deploys every commit on `main` that passes CI** by itself. It is pull-based:
+a systemd timer on the VM polls GitHub, so the VM needs only outbound HTTPS (no inbound SSH, no
+deploy secrets in GitHub).
+
+### Enable it (one-time)
+
+Make a dedicated, root-owned clone at `/opt/aqmesh-src` and bootstrap from it. Bootstrapping from
+that path is what enables the timer; a run from any other checkout leaves it off.
+
+```bash
+sudo git clone https://github.com/rcgsheffield/aqmesh.git /opt/aqmesh-src
+sudo APP_DIR=/opt/aqmesh DATA_ROOT=/mnt/aqmesh bash /opt/aqmesh-src/deploy/bootstrap.sh
+systemctl list-timers aqmesh-deploy.timer          # shows the next check
+```
+
+`.env` and the data volume are preserved, exactly as for any re-run. Any old checkout in your home
+directory is no longer used and can be deleted. If you use non-default `APP_DIR` / `DATA_ROOT` /
+`SERVICE_USER`, set them for the deploy service too, with `sudo systemctl edit aqmesh-deploy`
+(`[Service]` + `Environment=APP_DIR=...`).
+
+### How it works
+
+`aqmesh-deploy.timer` fires at `:20` and `:50` past each hour, clear of the `:06` pipeline run, and
+starts `aqmesh-deploy.service`, which runs [`deploy/auto-deploy.sh`](../deploy/auto-deploy.sh):
+
+1. `git fetch` `main` into `/opt/aqmesh-src`. If the deployed commit is already the latest, stop.
+2. **CI gate:** ask the GitHub API for the commit's `ci-ok` check-run. Deploy only if it
+   succeeded. If it is still running, the next tick retries; if it failed, that commit is never
+   deployed (`main` is not branch-protected, so this gate is what keeps red commits off the VM).
+3. **Busy check:** if a pipeline flow run is in progress (started in the last 6 hours), defer to
+   the next tick rather than interrupt it.
+4. Check out the commit and run `bootstrap.sh` from it — the same steps as a manual update.
+5. **Rollback:** if `bootstrap.sh` fails, check out the previously deployed commit, re-run
+   `bootstrap.sh`, and mark the unit failed. The bad commit is remembered in
+   `/var/lib/aqmesh-deploy/failed-sha` and not retried; the next new commit on `main` is.
+
+### Watch, trigger, pause
+
+```bash
+journalctl -u aqmesh-deploy -n 50              # what each check did
+systemctl list-timers aqmesh-deploy.timer      # last / next check
+systemctl --failed                             # a failed deploy shows here
+sudo systemctl start aqmesh-deploy             # check and deploy now
+sudo systemctl disable --now aqmesh-deploy.timer   # pause automatic deploys
+sudo systemctl enable --now aqmesh-deploy.timer    # resume
+```
+
+To roll back while auto-deploy is on, **revert the commit on `main`** — the revert is deployed like
+any other change. To pin the VM to an older commit instead, pause the timer first (otherwise the
+next tick re-deploys `main`), then follow [Rolling back](#rolling-back) using `/opt/aqmesh-src`.
+
 ## Rolling out updates
 
-Updates use the **same script** as the first install. From the repository checkout on the VM:
+With [automatic deployment](#automatic-deployment) enabled, merging to `main` is all that is
+needed. Without it, updates use the **same script** as the first install. From the repository
+checkout on the VM:
 
 ```bash
 cd ~/aqmesh                                   # your checkout of this repo
@@ -196,6 +253,9 @@ journalctl -u prefect-worker -f
 ```
 
 ### Rolling back
+
+With automatic deployment on, prefer reverting on `main` (see
+[Watch, trigger, pause](#watch-trigger-pause)); pause the timer before using the steps below.
 
 The deployed code is whatever you have checked out. To revert to a previous release, check out the
 prior commit (or tag) and re-run the same script:
