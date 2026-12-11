@@ -5,6 +5,12 @@ description = "Data pipeline that downloads raw AQMesh air-quality data and clea
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 authors = [{ name = "Joe Heffer", email = "j.heffer@sheffield.ac.uk" }]
 dependencies = [
     "aqmesh>=0.1.0",
@@ -27,6 +33,7 @@ dev = [
     "ruff>=0.6",
     "pip-audit>=2.7",
     "bandit[toml]>=1.7",
+    "pytest-rerunfailures>=15",
 ]
 
 [tool.uv.workspace]
@@ -55,7 +62,7 @@ exclude_dirs = ["tests", ".venv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --cov --cov-report=term-missing"
+addopts = "-q --cov --cov-report=term-missing --reruns 2 --only-rerun '503 Service Unavailable' --only-rerun RemoteProtocolError"
 
 [tool.coverage.run]
 source = ["aqmesh_pipeline", "aqmesh_client"]

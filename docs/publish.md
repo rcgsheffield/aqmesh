@@ -25,9 +25,10 @@ pipeline, not the standalone client library (see
 > connector is a feature of the public `figshare.com`; ORDA (the institutional
 > instance) does not expose it. The supported route — used by the University's RSE
 > team in [`RSE-Sheffield/release_to_ORDA`](https://github.com/RSE-Sheffield/release_to_ORDA)
-> — is to push release archives to ORDA over the Figshare API via
-> [`figshare/github-upload-action`](https://github.com/figshare/github-upload-action),
-> which is what the workflow here does.
+> — is to push release archives to ORDA over the Figshare API, which is what the
+> workflow here does via [`scripts/figshare_upload.py`](../scripts/figshare_upload.py).
+> (It replaces the unmaintained `figshare/github-upload-action`, which still targets
+> Node.js 12; the script implements the same upload-only behaviour.)
 
 ### One-time setup
 
