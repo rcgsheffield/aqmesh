@@ -223,3 +223,6 @@ __marimo__/
 
 # Vendor API reference docs (kept locally for reference only)
 *.pdf
+
+# Claude Code git worktrees (local agent workspaces)
+.claude/worktrees/
