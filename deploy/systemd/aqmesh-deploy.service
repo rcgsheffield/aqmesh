@@ -1,0 +1,14 @@
+[Unit]
+Description=Auto-deploy the AQMesh pipeline from the latest green commit
+Documentation=https://github.com/rcgsheffield/aqmesh/blob/main/docs/deployment.md#automatic-deployment
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Runs as root: bootstrap.sh installs packages, systemd units and restarts services.
+ExecStart=/usr/bin/env bash /opt/aqmesh-src/deploy/auto-deploy.sh
+# Creates /var/lib/aqmesh-deploy (records a commit that failed to deploy).
+StateDirectory=aqmesh-deploy
+# Room for a bootstrap (uv sync, Prefect restart) plus a rollback bootstrap if it fails.
+TimeoutStartSec=30min

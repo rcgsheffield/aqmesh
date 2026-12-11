@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a new AQMesh pipeline commit to deploy
+
+[Timer]
+# Twice an hour, clear of the pipeline's ":06" schedule (prefect.yaml).
+OnCalendar=*-*-* *:20,50:00
+RandomizedDelaySec=60
+Persistent=true
+
+[Install]
+WantedBy=timers.target

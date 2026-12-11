@@ -6,6 +6,8 @@ This directory contains the shipped systemd unit files for the AQMesh pipeline:
 | --- | --- |
 | `prefect-server.service` | Prefect server bound to `127.0.0.1:4200` |
 | `prefect-worker.service` | Prefect worker polling `aqmesh-pool` |
+| `aqmesh-deploy.service` | Oneshot: runs `deploy/auto-deploy.sh` from `/opt/aqmesh-src` |
+| `aqmesh-deploy.timer` | Fires the deploy check at `:20` and `:50` (enabled only for the `/opt/aqmesh-src` clone) |
 
 These files are installed into `/etc/systemd/system/` by `deploy/bootstrap.sh` and are
 **overwritten on every re-deploy**. Do not edit them on the VM.
