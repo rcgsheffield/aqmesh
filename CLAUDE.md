@@ -67,4 +67,6 @@ Deployed as two systemd services (`prefect-server`, `prefect-worker`) on Ubuntu 
 sudo APP_DIR=/opt/aqmesh DATA_ROOT=/mnt/aqmesh bash deploy/bootstrap.sh
 ```
 
+Auto-deploy: once enabled, `aqmesh-deploy.timer` on the VM pulls `main` from `/opt/aqmesh-src`. It deploys only commits whose `ci-ok` passed, by re-running `bootstrap.sh`, and rolls back if that fails (`deploy/auto-deploy.sh`; see docs/deployment.md#automatic-deployment). Changes to `bootstrap.sh` therefore run unattended on prod, so keep it idempotent.
+
 See **docs/** for deployment, service management, troubleshooting, and backfill.

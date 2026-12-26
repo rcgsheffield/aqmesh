@@ -17,6 +17,11 @@ SERVICE_USER="${SERVICE_USER:-aqmesh}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 API_READY_TIMEOUT="${API_READY_TIMEOUT:-120}"   # seconds to wait for /api/health
 API_READY_INTERVAL="${API_READY_INTERVAL:-2}"   # seconds between probes
+# Automatic deployment (aqmesh-deploy.timer) is enabled only when bootstrapping from this clone.
+AUTO_DEPLOY_SRC="${AUTO_DEPLOY_SRC:-/opt/aqmesh-src}"
+
+echo ">> Installing system packages (git, jq for auto-deploy)"
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git jq >/dev/null
 
 echo ">> Configuring locale (en_GB.UTF-8)"
 # Prefect's rich console prints Unicode characters; a missing or latin-1 locale causes
@@ -76,6 +81,8 @@ fi
 echo ">> Installing systemd units"
 install -m 0644 "${APP_DIR}/deploy/systemd/prefect-server.service" /etc/systemd/system/
 install -m 0644 "${APP_DIR}/deploy/systemd/prefect-worker.service" /etc/systemd/system/
+install -m 0644 "${APP_DIR}/deploy/systemd/aqmesh-deploy.service" /etc/systemd/system/
+install -m 0644 "${APP_DIR}/deploy/systemd/aqmesh-deploy.timer" /etc/systemd/system/
 systemctl daemon-reload
 # 'restart' (not 'enable --now') so a re-run actually reloads new code/deps: a running
 # unit is restarted, a stopped one is started. The server restarts first so any Prefect
@@ -125,6 +132,16 @@ if ! systemctl is-active --quiet prefect-worker.service; then
     systemctl status prefect-worker.service --no-pager >&2 || true
     journalctl -u prefect-worker.service -n 50 --no-pager >&2 || true
     exit 1
+fi
+
+# Only a dedicated clone gets automatic deployment, so a one-off run from a personal checkout
+# never starts deploying 'main' behind the operator's back.
+if [[ "${REPO_DIR}" == "${AUTO_DEPLOY_SRC}" ]]; then
+    echo ">> Enabling automatic deployment (aqmesh-deploy.timer)"
+    systemctl enable --now aqmesh-deploy.timer
+else
+    echo ">> Automatic deployment not enabled (bootstrapped from ${REPO_DIR}, not ${AUTO_DEPLOY_SRC})."
+    echo "   To enable it, see 'Automatic deployment' in docs/deployment.md."
 fi
 
 echo ">> Done. Check status with:"
