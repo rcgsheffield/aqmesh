@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/rcgsheffield/aqmesh/compare/aqmesh-client-v0.2.1...aqmesh-client-v0.3.0) (2026-12-11)
+
+
+### Features
+
+* **client:** add a standalone CLI to aqmesh_client ([#163](https://github.com/rcgsheffield/aqmesh/issues/163)) ([4afb04f](https://github.com/rcgsheffield/aqmesh/commit/4afb04f3e21889fbf272bf35e09acadb4d772318)), closes [#136](https://github.com/rcgsheffield/aqmesh/issues/136)
+
+
+### Miscellaneous
+
+* repo maintenance (flaky-test reruns, Python 3.14, figshare uploader, deps) ([#198](https://github.com/rcgsheffield/aqmesh/issues/198)) ([87eb353](https://github.com/rcgsheffield/aqmesh/commit/87eb353107f9ebb2e40883070e884a4952e622dc))
+
 ## [0.2.1](https://github.com/rcgsheffield/aqmesh/compare/aqmesh-client-v0.2.0...aqmesh-client-v0.2.1) (2026-07-08)
 
 
